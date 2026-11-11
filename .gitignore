@@ -1,0 +1,23 @@
+# --- Build output ---
+/build/
+/out/
+/install/
+
+# --- CMake ---
+# Personal presets: each developer may have their own; shared ones go in CMakePresets.json
+CMakeUserPresets.json
+# Generated for tooling (clangd); we symlink or regenerate it, never commit it
+compile_commands.json
+
+# --- vcpkg ---
+/vcpkg_installed/
+
+# --- Editors / IDEs ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.cache/
+*.swp
+
+# --- macOS ---
+.DS_Store
