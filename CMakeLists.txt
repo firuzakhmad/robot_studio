@@ -38,9 +38,16 @@ include(Sanitizers)
 # and skipped when it is embedded in another project.
 option(ROBOT_STUDIO_BUILD_TESTS "Build Robot Studio unit tests" ${PROJECT_IS_TOP_LEVEL})
 
+# Test infrastructure must exist before any library adds its tests.
+if(ROBOT_STUDIO_BUILD_TESTS)
+    enable_testing()
+    find_package(GTest CONFIG REQUIRED)
+    include(GoogleTest)   # provides gtest_discover_tests()
+endif()
+
+add_subdirectory(libs)
 add_subdirectory(tools/toolchain_probe)
 
 if(ROBOT_STUDIO_BUILD_TESTS)
-    enable_testing()
     add_subdirectory(tests)
 endif()

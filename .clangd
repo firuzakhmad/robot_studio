@@ -1,0 +1,5 @@
+# clangd configuration (used by VS Code, Sublime, CLion, Vim, ... through the clangd language server).
+# Tells clangd where CMake writes compile_commands.json, so it knows each file's
+# include paths and flags. Requires one configure first: cmake --preset dev
+CompileFlags:
+  CompilationDatabase: build/dev

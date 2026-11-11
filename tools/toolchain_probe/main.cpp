@@ -11,7 +11,8 @@
 #include <format>
 #endif
 
-namespace {
+namespace
+{
 
 // Feature-test macros are only defined when a feature exists, so we convert
 // each one into a constant that is 0 when the feature is missing.
@@ -56,9 +57,12 @@ constexpr long kCppVersion = __cplusplus;
 void report(const char* name, long value)
 {
     std::cout << "  " << name << ": ";
-    if (value != 0) {
+    if (value != 0)
+    {
         std::cout << "yes (" << value << ")\n";
-    } else {
+    }
+    else
+    {
         std::cout << "NO\n";
     }
 }
@@ -119,12 +123,17 @@ void run()
 
 int main()
 {
-    try {
+    try
+    {
         run();
         return EXIT_SUCCESS;
-    } catch (const std::exception& error) {
+    }
+    catch (const std::exception& error)
+    {
         std::cerr << "toolchain_probe: " << error.what() << '\n';
-    } catch (...) {
+    }
+    catch (...)
+    {
         std::cerr << "toolchain_probe: unknown error\n";
     }
     return EXIT_FAILURE;

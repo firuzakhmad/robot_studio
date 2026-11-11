@@ -13,19 +13,17 @@ NamespaceIndentation: None
 FixNamespaceComments: true        # adds "// namespace foo" after closing braces
 InsertNewlineAtEOF: true          # every file ends with a newline
 
-# Braces: function bodies open on their own line, everything else stays attached.
-BreakBeforeBraces: Custom
-BraceWrapping:
-  AfterFunction: true
-  AfterClass: false
-  AfterStruct: false
-  AfterEnum: false
-  AfterNamespace: false
-  AfterControlStatement: Never
-  BeforeElse: false
-  BeforeCatch: false
-  SplitEmptyFunction: false
-  SplitEmptyRecord: false
+# Braces: Allman style — every opening brace on its own line.
+BreakBeforeBraces: Allman
+
+# Long signatures and calls: one parameter/argument per line, closing ")" on its own line.
+# Short ones that fit within ColumnLimit stay on one line.
+AlignAfterOpenBracket: BlockIndent
+BinPackParameters: false
+BinPackArguments: false
+AllowAllParametersOfDeclarationOnNextLine: false
+AllowAllArgumentsOnNextLine: false
+
 AllowShortFunctionsOnASingleLine: Inline   # one-line getters inside classes are fine
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false

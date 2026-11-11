@@ -48,3 +48,5 @@ CheckOptions:
   - { key: readability-identifier-naming.ConstexprVariableCase,   value: CamelCase  }
   - { key: readability-identifier-naming.ConstexprVariablePrefix, value: k          }
   - { key: readability-identifier-naming.MacroDefinitionCase,     value: UPPER_CASE }
+  - { key: cppcoreguidelines-macro-usage.AllowedRegexp,           value: '^RS_' }
+  - { key: bugprone-assert-side-effect.AssertMacros,              value: 'assert,RS_ASSERT' }
