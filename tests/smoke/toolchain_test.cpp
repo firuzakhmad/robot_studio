@@ -12,8 +12,7 @@
 #include <string>
 #include <thread>
 
-namespace 
-{
+namespace {
 
 int sum(std::span<const int> values)
 {
@@ -28,7 +27,7 @@ TEST(Toolchain, FormatProducesExpectedText)
     EXPECT_EQ(std::format("{:.2f}", 1.5), "1.50");
 }
 
-TEST(Toolchain, SourceLocationReportsCurrentFunction)
+TEST(Toolchain, SourceLocationReportsCurrentFunction) 
 {
     const auto location = std::source_location::current();
     EXPECT_GT(location.line(), 0U);
@@ -46,7 +45,7 @@ TEST(Toolchain, JthreadJoinsAutomatically)
 {
     int value = 0;
     {
-        std::jthread worker{[&value] { value = 42; }};
+        const std::jthread worker{[&value] { value = 42; }};
     }  // jthread joins here, in its destructor (RAII)
     EXPECT_EQ(value, 42);
 }

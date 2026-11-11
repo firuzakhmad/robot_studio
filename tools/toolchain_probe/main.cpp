@@ -2,8 +2,9 @@
 // Reports compiler, standard library, CPU architecture and the availability
 // of the C++ library features the project plans to use.
 
+#include <cstdlib>
+#include <exception>
 #include <iostream>
-#include <string>
 #include <version>  // Defines the __cpp_lib_* feature-test macros.
 
 #if defined(__cpp_lib_format)
@@ -54,20 +55,21 @@ constexpr long kCppVersion = __cplusplus;
 
 void report(const char* name, long value)
 {
-    std::cout << "  " << name << ": "
-              << (value != 0 ? "yes (" + std::to_string(value) + ")" : std::string{"NO"})
-              << '\n';
+    std::cout << "  " << name << ": ";
+    if (value != 0) {
+        std::cout << "yes (" << value << ")\n";
+    } else {
+        std::cout << "NO\n";
+    }
 }
 
-}  // namespace
-
-int main()
+void run()
 {
     std::cout << "Robot Studio toolchain probe\n\n";
 
 #if defined(__apple_build_version__)
-    std::cout << "Compiler       : Apple Clang " << __clang_major__ << '.' << __clang_minor__
-              << '.' << __clang_patchlevel__ << '\n';
+    std::cout << "Compiler       : Apple Clang " << __clang_major__ << '.' << __clang_minor__ << '.'
+              << __clang_patchlevel__ << '\n';
 #elif defined(__clang__)
     std::cout << "Compiler       : Clang " << __clang_major__ << '.' << __clang_minor__ << '.'
               << __clang_patchlevel__ << '\n';
@@ -108,9 +110,22 @@ int main()
     report("std::expected (C++23)", kExpected);
 
 #if defined(__cpp_lib_format)
-    // Prove that std::format actually compiles and links, not just that the macro exists.
+    // Prove std::format actually compiles and links, not just that the macro exists.
     std::cout << '\n' << std::format("std::format check: {} + {} = {}", 2, 3, 2 + 3) << '\n';
 #endif
+}
 
-    return 0;
+}  // namespace
+
+int main()
+{
+    try {
+        run();
+        return EXIT_SUCCESS;
+    } catch (const std::exception& error) {
+        std::cerr << "toolchain_probe: " << error.what() << '\n';
+    } catch (...) {
+        std::cerr << "toolchain_probe: unknown error\n";
+    }
+    return EXIT_FAILURE;
 }
