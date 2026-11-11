@@ -27,4 +27,13 @@ list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 include(CompilerWarnings)
 include(Sanitizers)
 
+# Tests are built by default when Robot Studio is the top-level project,
+# and skipped when it is embedded in another project.
+option(ROBOT_STUDIO_BUILD_TESTS "Build Robot Studio unit tests" ${PROJECT_IS_TOP_LEVEL})
+
 add_subdirectory(tools/toolchain_probe)
+
+if(ROBOT_STUDIO_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "robot-studio",
+  "version-semver": "0.1.0",
+  "description": "Lightweight cross-platform robot configuration, calibration and visualization tool",
+  "license": "Apache-2.0",
+  "dependencies": [
+    "gtest"
+  ],
+  "builtin-baseline": "40f3c709db80acf154ac4b17a1f83c564ebd022e"
+}
