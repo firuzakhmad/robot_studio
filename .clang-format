@@ -1,0 +1,46 @@
+# Robot Studio C++ formatting rules.
+# Apply with:  clang-format -i <files>     (or "Format Document" in your editor)
+---
+Language: Cpp
+BasedOnStyle: Google
+Standard: c++20
+
+# Layout
+IndentWidth: 4
+ColumnLimit: 100
+AccessModifierOffset: -4          # public:/private: aligned with the class keyword
+NamespaceIndentation: None
+FixNamespaceComments: true        # adds "// namespace foo" after closing braces
+InsertNewlineAtEOF: true          # every file ends with a newline
+
+# Braces: function bodies open on their own line, everything else stays attached.
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterFunction: true
+  AfterClass: false
+  AfterStruct: false
+  AfterEnum: false
+  AfterNamespace: false
+  AfterControlStatement: Never
+  BeforeElse: false
+  BeforeCatch: false
+  SplitEmptyFunction: false
+  SplitEmptyRecord: false
+AllowShortFunctionsOnASingleLine: Inline   # one-line getters inside classes are fine
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+
+# Pointers and references bind to the type: int* p, const Foo& f
+DerivePointerAlignment: false
+PointerAlignment: Left
+
+# Includes: own header, then Robot Studio, then third-party, then the standard library.
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^<robot_studio/'
+    Priority: 2
+  - Regex: '^<[a-z_]+>$'          # standard library: <vector>, <string>, ...
+    Priority: 4
+  - Regex: '.*'                    # everything else: third-party libraries
+    Priority: 3

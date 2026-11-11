@@ -1,5 +1,12 @@
 cmake_minimum_required(VERSION 3.25)
 
+# macOS: record the active SDK (-isysroot) in every compile command, so that tools
+# reading compile_commands.json (clang-tidy, clangd) use the same system headers
+# as Apple Clang. Must be set before project().
+if(CMAKE_HOST_APPLE AND NOT DEFINED CMAKE_OSX_SYSROOT)
+    set(CMAKE_OSX_SYSROOT macosx CACHE STRING "macOS SDK used for building")
+endif()
+
 project(RobotStudio
     VERSION 0.1.0
     DESCRIPTION "Lightweight cross-platform robot configuration, calibration and visualization tool"
