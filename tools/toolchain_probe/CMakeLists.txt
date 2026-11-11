@@ -1,1 +1,4 @@
 add_executable(toolchain_probe main.cpp)
+
+robot_studio_set_warnings(toolchain_probe)
+robot_studio_enable_sanitizers(toolchain_probe)

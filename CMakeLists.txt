@@ -22,4 +22,9 @@ set(CMAKE_CXX_EXTENSIONS OFF)         # -std=c++20, not -std=gnu++20 (portable c
 # Generate build/compile_commands.json for editor tooling (clangd, clang-tidy).
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Project-wide CMake helpers live in cmake/.
+list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
+include(CompilerWarnings)
+include(Sanitizers)
+
 add_subdirectory(tools/toolchain_probe)
