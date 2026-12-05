@@ -44,7 +44,10 @@ void throwing_handler(const AssertionFailure& failure)
 class ScopedAssertHandler
 {
 public:
-    explicit ScopedAssertHandler(AssertHandler handler) : m_previous(set_assert_handler(handler)) {}
+    explicit ScopedAssertHandler(AssertHandler handler)
+        : m_previous(set_assert_handler(handler))
+    {
+    }
     ~ScopedAssertHandler() { set_assert_handler(m_previous); }
 
     ScopedAssertHandler(const ScopedAssertHandler&) = delete;
@@ -71,7 +74,12 @@ TEST(Assert, FailureReportsExpressionMessageAndLocation)
 
     try
     {
-        RS_ASSERT(pulse_us <= 2500, "pulse {} us exceeds {} us", pulse_us, 2500);
+        RS_ASSERT(
+            pulse_us <= 2500,
+            "pulse {} us exceeds {} us",
+            pulse_us,
+            2500
+        );
         FAIL() << "RS_ASSERT did not fire";
     }
     catch (const CapturedFailure& failure)
@@ -101,7 +109,8 @@ TEST(AssertDeathTest, DefaultHandlerPrintsDiagnosticAndAborts)
     GTEST_FLAG_SET(death_test_style, "threadsafe");
     EXPECT_DEATH(
         RS_ASSERT(1 + 1 == 3, "math is broken: {}", 42),
-        "Assertion failed: 1 \\+ 1 == 3 \\| math is broken: 42 \\| at .*assert_test\\.cpp"
+        "Assertion failed: 1 \\+ 1 == 3 \\| math is broken: 42 \\| at "
+        ".*assert_test\\.cpp"
     );
 }
 

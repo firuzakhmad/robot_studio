@@ -41,7 +41,8 @@ constexpr long kSpan = 0;
 #endif
 
 #if defined(__cpp_lib_expected)
-constexpr long kExpected = __cpp_lib_expected;  // C++23, reported for information
+constexpr long kExpected =
+    __cpp_lib_expected;  // C++23, reported for information
 #else
 constexpr long kExpected = 0;
 #endif
@@ -72,14 +73,14 @@ void run()
     std::cout << "Robot Studio toolchain probe\n\n";
 
 #if defined(__apple_build_version__)
-    std::cout << "Compiler       : Apple Clang " << __clang_major__ << '.' << __clang_minor__ << '.'
-              << __clang_patchlevel__ << '\n';
+    std::cout << "Compiler       : Apple Clang " << __clang_major__ << '.'
+              << __clang_minor__ << '.' << __clang_patchlevel__ << '\n';
 #elif defined(__clang__)
-    std::cout << "Compiler       : Clang " << __clang_major__ << '.' << __clang_minor__ << '.'
-              << __clang_patchlevel__ << '\n';
+    std::cout << "Compiler       : Clang " << __clang_major__ << '.'
+              << __clang_minor__ << '.' << __clang_patchlevel__ << '\n';
 #elif defined(__GNUC__)
-    std::cout << "Compiler       : GCC " << __GNUC__ << '.' << __GNUC_MINOR__ << '.'
-              << __GNUC_PATCHLEVEL__ << '\n';
+    std::cout << "Compiler       : GCC " << __GNUC__ << '.' << __GNUC_MINOR__
+              << '.' << __GNUC_PATCHLEVEL__ << '\n';
 #elif defined(_MSC_VER)
     std::cout << "Compiler       : MSVC " << _MSC_VER << '\n';
 #else
@@ -114,8 +115,11 @@ void run()
     report("std::expected (C++23)", kExpected);
 
 #if defined(__cpp_lib_format)
-    // Prove std::format actually compiles and links, not just that the macro exists.
-    std::cout << '\n' << std::format("std::format check: {} + {} = {}", 2, 3, 2 + 3) << '\n';
+    // Prove std::format actually compiles and links, not just that the macro
+    // exists.
+    std::cout << '\n'
+              << std::format("std::format check: {} + {} = {}", 2, 3, 2 + 3)
+              << '\n';
 #endif
 }
 

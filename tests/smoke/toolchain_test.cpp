@@ -32,7 +32,10 @@ TEST(Toolchain, SourceLocationReportsCurrentFunction)
 {
     const auto location = std::source_location::current();
     EXPECT_GT(location.line(), 0U);
-    EXPECT_NE(std::string{location.file_name()}.find("toolchain_test.cpp"), std::string::npos);
+    EXPECT_NE(
+        std::string{location.file_name()}.find("toolchain_test.cpp"),
+        std::string::npos
+    );
 }
 
 TEST(Toolchain, SpanViewsContiguousData)

@@ -11,8 +11,9 @@ namespace
 
 void default_assert_handler(const AssertionFailure& failure)
 {
-    std::cerr << "Assertion failed: " << failure.expression << " | " << failure.message << " | at "
-              << failure.location.file_name() << ':' << failure.location.line() << " in "
+    std::cerr << "Assertion failed: " << failure.expression << " | "
+              << failure.message << " | at " << failure.location.file_name()
+              << ':' << failure.location.line() << " in "
               << failure.location.function_name() << '\n';
 }
 

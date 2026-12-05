@@ -7,7 +7,7 @@ Standard: c++20
 
 # Layout
 IndentWidth: 4
-ColumnLimit: 100
+ColumnLimit: 80
 AccessModifierOffset: -4          # public:/private: aligned with the class keyword
 NamespaceIndentation: None
 FixNamespaceComments: true        # adds "// namespace foo" after closing braces
