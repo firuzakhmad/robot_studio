@@ -1,22 +1,20 @@
 #ifndef ROBOT_STUDIO_BASE_ASSERT_HPP
 #define ROBOT_STUDIO_BASE_ASSERT_HPP
 
-/// @file
-/// Runtime assertions for programmer errors.
-///
-/// - RS_ASSERT(condition, format, args...)  Checked only when RS_ENABLE_ASSERTS
-/// is 1
-///   (by default: when NDEBUG is not defined, i.e. Debug builds). When
-///   disabled, the condition and message are NOT evaluated, so they must not
-///   have side effects.
-/// - RS_VERIFY(condition, format, args...)  Always checked, in every build
-/// type. Use it
-///   for invariants whose violation must never be allowed to continue (e.g.
-///   safety).
-///
-/// The message uses std::format syntax and is only formatted when the check
-/// fails. On failure the installed handler is called (see set_assert_handler);
-/// if it returns, the program is aborted.
+/**
+ * @file assert.hpp
+ * @brief Runtime assertions for detecting programmer errors.
+ *
+ * Provides two assertion macros:
+ * - RS_ASSERT: Enabled when RS_ENABLE_ASSERTS is 1 (by default, when
+ *   NDEBUG is not defined). When disabled, the condition and message
+ *   arguments are not evaluated.
+ * - RS_VERIFY: Always enabled, regardless of build configuration.
+ *
+ * Assertion messages use std::format syntax and are formatted only when
+ * an assertion fails. On failure, the installed assertion handler is
+ * invoked. If the handler returns, the program is aborted.
+ */
 
 #include <format>
 #include <source_location>
@@ -33,8 +31,12 @@
 namespace robot_studio::base
 {
 
-/// Everything known about a failed assertion. The views are only valid
-/// during the handler call; copy them if they must outlive it.
+/**
+ * @brief Information about a failed assertion.
+ *
+ * The string views are valid only for the duration of the handler call.
+ * Copy them if they need to outlive the call.
+ */
 struct AssertionFailure
 {
     std::string_view expression;
@@ -42,19 +44,33 @@ struct AssertionFailure
     std::source_location location;
 };
 
-/// Called when an assertion fails. It must not return normally: it may abort,
-/// or throw (useful in tests). If it returns, the program is aborted anyway.
+/**
+ * @brief Callback invoked when an assertion fails.
+ *
+ * The handler may terminate the program or throw an exception (e.g. in tests).
+ * If it returns normally, the program is aborted.
+ */
 using AssertHandler = void (*)(const AssertionFailure& failure);
 
-/// Installs a handler for failed assertions and returns the previous one.
-/// Passing nullptr restores the default handler (print to stderr, then abort).
-/// Thread-safe.
+/**
+ * @brief Installs an assertion handler.
+ *
+ * @param handler Handler to install. nullptr restores the default handler.
+ * @return The previously installed handler.
+ *
+ * The default handler prints the assertion failure to stderr and aborts.
+ * Thread-safe.
+ */
 AssertHandler set_assert_handler(AssertHandler handler) noexcept;
 
 namespace detail
 {
 
-/// Reports a failed assertion. Called only by the RS_ASSERT / RS_VERIFY macros.
+/**
+ * @brief Reports a failed assertion.
+ *
+ * @note Called internally by RS_ASSERT and RS_VERIFY.
+ */
 [[noreturn]] void assertion_failed(
     std::string_view expression,
     std::string_view message,
@@ -64,9 +80,7 @@ namespace detail
 }  // namespace detail
 }  // namespace robot_studio::base
 
-// The do { ... } while (false) wrapper makes each macro behave like one
-// statement, so it is safe in an unbraced if/else and requires a trailing
-// semicolon.
+
 #define RS_VERIFY(condition, ...)                           \
     do                                                      \
     {                                                       \
@@ -83,8 +97,6 @@ namespace detail
 #if RS_ENABLE_ASSERTS
 #define RS_ASSERT(condition, ...) RS_VERIFY(condition, __VA_ARGS__)
 #else
-// Disabled: the condition is still compiled (so typos are caught) but never
-// evaluated.
 #define RS_ASSERT(condition, ...)                \
     do                                           \
     {                                            \

@@ -1,6 +1,8 @@
-// Robot Studio toolchain probe.
-// Reports compiler, standard library, CPU architecture and the availability
-// of the C++ library features the project plans to use.
+/**
+ * @file toolchain_probe.cpp
+ * @brief Reports compiler, standard library, architecture, and C++ library
+ *        feature availability.
+ */
 
 #include <cstdlib>
 #include <exception>

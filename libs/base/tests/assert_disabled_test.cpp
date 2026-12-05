@@ -1,5 +1,9 @@
-// Tests for RS_ASSERT / RS_VERIFY with assertions DISABLED, as in a release
-// build.
+/**
+ * @file assert_disabled_test.cpp
+ * @brief Tests assertion behavior when assertions are disabled.
+ *
+ * Tests run with RS_ENABLE_ASSERTS=0, independently of the build type.
+ */
 #define RS_ENABLE_ASSERTS 0
 #include <robot_studio/base/assert.hpp>
 
