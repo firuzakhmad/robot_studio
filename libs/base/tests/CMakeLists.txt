@@ -1,6 +1,8 @@
 add_executable(robot_studio_base_tests
     assert_test.cpp
     assert_disabled_test.cpp
+    scope_guard_test.cpp
+    unique_handle_test.cpp
 )
 
 target_link_libraries(robot_studio_base_tests PRIVATE

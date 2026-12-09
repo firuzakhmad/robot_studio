@@ -1,5 +1,9 @@
-// Tests for RS_ASSERT / RS_VERIFY with assertions ENABLED,
-// whatever the build type (Debug or Release).
+/**
+ * @file assert_test.cpp
+ * @brief Tests assertion behavior when assertions are enabled.
+ *
+ * Tests run with RS_ENABLE_ASSERTS=1, independently of the build type.
+ */
 #define RS_ENABLE_ASSERTS 1
 #include <robot_studio/base/assert.hpp>
 
