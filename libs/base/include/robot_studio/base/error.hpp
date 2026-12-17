@@ -2,15 +2,15 @@
 #define ROBOT_STUDIO_BASE_ERROR_HPP
 
 #include <cstdint>
-#include <string_view>
 #include <string>
+#include <string_view>
 
 namespace robot_studio::base
 {
 
 enum class ErrorCode : std::uint8_t
 {
-	InvalidArgument,  // Input or configuration is malformed or out of range.
+    InvalidArgument,  // Input or configuration is malformed or out of range.
     NotFound,         // A file, device, topic or named item does not exist.
     Io,               // Reading from or writing to a file or device failed.
     Timeout,          // An operation did not complete in time.
@@ -19,7 +19,7 @@ enum class ErrorCode : std::uint8_t
 
 [[nodiscard]] constexpr std::string_view to_string(ErrorCode code) noexcept
 {
-	switch (code)
+    switch (code)
     {
         case ErrorCode::InvalidArgument:
             return "invalid argument";
@@ -43,6 +43,6 @@ struct Error
     friend bool operator==(const Error&, const Error&) = default;
 };
 
-} // namespace robot_studio::base
+}  // namespace robot_studio::base
 
-#endif // ROBOT_STUDIO_BASE_ERROR_HPP
+#endif  // ROBOT_STUDIO_BASE_ERROR_HPP

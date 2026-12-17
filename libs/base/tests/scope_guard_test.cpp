@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+#include <stdexcept>
 
 namespace robot_studio::base
 {
@@ -10,22 +11,22 @@ namespace
 
 TEST(ScopeGuard, RunsCallbackWhenScopeEnds)
 {
-	int runs = 0;
-	{
-		const auto guard = ScopeGuard{[&runs]() noexcept { ++runs; }};
-		EXPECT_EQ(runs, 0);
-	}
-	EXPECT_EQ(runs, 1);
+    int runs = 0;
+    {
+        const auto guard = ScopeGuard{[&runs]() noexcept { ++runs; }};
+        EXPECT_EQ(runs, 0);
+    }
+    EXPECT_EQ(runs, 1);
 }
 
 TEST(ScopeGuard, DismissedGuardDoesNotRun)
 {
-	int runs = 0;
-	{
-		auto guard = ScopeGuard{[&runs]() noexcept { ++runs; }};
-		guard.dismiss();
-	}
-	EXPECT_EQ(runs, 0);
+    int runs = 0;
+    {
+        auto guard = ScopeGuard{[&runs]() noexcept { ++runs; }};
+        guard.dismiss();
+    }
+    EXPECT_EQ(runs, 0);
 }
 
 TEST(ScopeGuard, RunsWhenScopeIsLeftByException)
@@ -43,14 +44,17 @@ TEST(ScopeGuard, RunsWhenScopeIsLeftByException)
 
 TEST(ScopeGuard, GuardsRunInReverseOrderOfCreation)
 {
-    std::string order;
+    int order = 0;
     {
-        const auto first = ScopeGuard{[&order]() noexcept { order += '1'; }};
-        const auto second = ScopeGuard{[&order]() noexcept { order += '2'; }};
-        const auto third = ScopeGuard{[&order]() noexcept { order += '3'; }};
+        const auto first =
+            ScopeGuard{[&order]() noexcept { order = (order * 10) + 1; }};
+        const auto second =
+            ScopeGuard{[&order]() noexcept { order = (order * 10) + 2; }};
+        const auto third =
+            ScopeGuard{[&order]() noexcept { order = (order * 10) + 3; }};
     }
-    EXPECT_EQ(order, "321");
+    EXPECT_EQ(order, 321);
 }
 
-} // namespace
-} // namespace robot_studio::base
+}  // namespace
+}  // namespace robot_studio::base

@@ -1,58 +1,50 @@
+#include <robot_studio/base/error.hpp>
 #include <robot_studio/base/result.hpp>
 
-#include "robot_studio/base/error.hpp"
 #include <gtest/gtest.h>
+
 #include <charconv>
+#include <memory>
+#include <string>
 #include <string_view>
 #include <system_error>
+#include <utility>
 
 namespace robot_studio::base
 {
-
-namespace  
+namespace
 {
 
 Result<int> parse_channel(std::string_view text)
 {
     if (text.empty())
     {
-        return Unexpected{
-            Error{
-                .code = ErrorCode::InvalidArgument,
-                .message = "Channel cannot be empty",
-            }
-        };
+        return Unexpected{Error{
+            .code = ErrorCode::InvalidArgument,
+            .message = "Channel cannot be empty",
+        }};
     }
 
     int channel{0};
+    const char* const first = std::to_address(text.begin());
+    const char* const last = std::to_address(text.end());
+    const auto [end, error] = std::from_chars(first, last, channel);
 
-    const char* const text_end = text.data() + text.size();
-
-    const auto [end, error] = std::from_chars(
-        text.data(),
-        text_end,
-        channel
-    );
-
-    if (error != std::errc{} || end != text_end)
+    if (error != std::errc{} || end != last)
     {
-        return Unexpected{
-            Error{
-                .code = ErrorCode::InvalidArgument,
-                .message = "Invalid channel: '" + std::string{text} + "'",
-            }
-        };
+        return Unexpected{Error{
+            .code = ErrorCode::InvalidArgument,
+            .message = "Invalid channel: '" + std::string{text} + "'",
+        }};
     }
 
     if (channel < 0 || channel > 31)
     {
-        return Unexpected{
-            Error{
-                .code = ErrorCode::InvalidArgument,
-                .message = "Channel out of range (0..31): " +
-                    std::to_string(channel),
-            }
-        };
+        return Unexpected{Error{
+            .code = ErrorCode::InvalidArgument,
+            .message =
+                "Channel out of range (0..31): " + std::to_string(channel),
+        }};
     }
 
     return channel;
@@ -60,47 +52,43 @@ Result<int> parse_channel(std::string_view text)
 
 Status open_port(bool succeed)
 {
-	if (!succeed)
-	{
-		return Unexpected{
-			Error{
-				.code = ErrorCode::NotFound, 
-				.message = "no such port",
-			}
-		};
-	}
+    if (!succeed)
+    {
+        return Unexpected{Error{
+            .code = ErrorCode::NotFound,
+            .message = "no such port",
+        }};
+    }
 
-	return {};
+    return {};
 }
 
 TEST(Result, HoldsValueOnSuccess)
 {
-	const Result<int> result = parse_channel("12");
-	ASSERT_TRUE(result.has_value());
-	ASSERT_TRUE(result);
-	EXPECT_EQ(result.value(), 12);
-	EXPECT_EQ(*result, 12);
+    const Result<int> result = parse_channel("12");
+    ASSERT_TRUE(result.has_value());
+    ASSERT_TRUE(result);
+    EXPECT_EQ(result.value(), 12);
+    EXPECT_EQ(*result, 12);
 }
 
 TEST(Result, HoldsErrorOnFailure)
 {
-	const Result<int> result = parse_channel("abc");
-	ASSERT_FALSE(result.has_value());
-	ASSERT_FALSE(result);
-	ASSERT_EQ(result.error().code, ErrorCode::InvalidArgument);
-	EXPECT_EQ(result.error().message, "not a number: 'abc'");
+    const Result<int> result = parse_channel("abc");
+    ASSERT_FALSE(result.has_value());
+    ASSERT_FALSE(result);
+    ASSERT_EQ(result.error().code, ErrorCode::InvalidArgument);
+    EXPECT_EQ(result.error().message, "Invalid channel: 'abc'");
 }
 
 TEST(Result, DistinguishesDifferentFailures)
 {
+    EXPECT_EQ(parse_channel("").error().message, "Channel cannot be empty");
     EXPECT_EQ(
-    	parse_channel("40").error().message, 
-    	"channel out of range 0..31: 40"
-	);
-    EXPECT_EQ(
-    	parse_channel("12x").error().message, 
-    	"not a number: '12x'"
-	);
+        parse_channel("40").error().message,
+        "Channel out of range (0..31): 40"
+    );
+    EXPECT_EQ(parse_channel("12x").error().message, "Invalid channel: '12x'");
 }
 
 TEST(Result, ValueOrReturnsFallbackOnlyOnError)
@@ -126,9 +114,8 @@ TEST(Result, SupportsMoveOnlyValues)
 TEST(Result, WorksWhenValueAndErrorHaveTheSameType)
 {
     const Result<std::string, std::string> ok = std::string{"value"};
-    const Result<std::string, std::string> failed = Unexpected{
-    	std::string{"error"}
-	};
+    const Result<std::string, std::string> failed =
+        Unexpected{std::string{"error"}};
     EXPECT_EQ(ok.value(), "value");
     EXPECT_EQ(failed.error(), "error");
 }
@@ -144,9 +131,9 @@ TEST(Status, CarriesErrorOnFailure)
     const Status status = open_port(false);
     ASSERT_FALSE(status);
     EXPECT_EQ(
-    	status.error(), 
-    	(Error{.code = ErrorCode::NotFound, .message = "no such port"})
-	);
+        status.error(),
+        (Error{.code = ErrorCode::NotFound, .message = "no such port"})
+    );
 }
 
 TEST(ErrorCode, HasReadableNames)
@@ -163,9 +150,9 @@ TEST(ResultDeathTest, ValueOnErrorIsAProgrammerErrorInEveryBuild)
     GTEST_FLAG_SET(death_test_style, "threadsafe");
     const Result<int> result = parse_channel("bad");
     EXPECT_DEATH(
-    	static_cast<void>(result.value()), 
-    	"value\\(\\) called on an error"
-	);
+        static_cast<void>(result.value()),
+        "value\\(\\) called on an error"
+    );
 }
 
 TEST(ResultDeathTest, ErrorOnValueIsAProgrammerErrorInEveryBuild)
@@ -173,10 +160,10 @@ TEST(ResultDeathTest, ErrorOnValueIsAProgrammerErrorInEveryBuild)
     GTEST_FLAG_SET(death_test_style, "threadsafe");
     const Result<int> result = parse_channel("3");
     EXPECT_DEATH(
-    	static_cast<void>(result.error()), 
-    	"error\\(\\) called on a value"
-	);
+        static_cast<void>(result.error()),
+        "error\\(\\) called on a value"
+    );
 }
 
-} // namespace
-} // namespace robot_studio::base
+}  // namespace
+}  // namespace robot_studio::base

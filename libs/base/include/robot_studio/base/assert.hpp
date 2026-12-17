@@ -80,7 +80,6 @@ namespace detail
 }  // namespace detail
 }  // namespace robot_studio::base
 
-
 #define RS_VERIFY(condition, ...)                           \
     do                                                      \
     {                                                       \

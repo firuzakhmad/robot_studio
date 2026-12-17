@@ -14,31 +14,31 @@ namespace robot_studio::base
  *		struct FileDescriptorTraits
  *		{
  *			using Handle = int;
- * 			static constexpr Handle invalid() noexcept { return -1; }
- * 			static void close(Handle handle) noexcept( ::close(handle); )
+ * 			static constexpr Handle invalid() noexcept { return -1;
+ * } static void close(Handle handle) noexcept( ::close(handle); )
  *		};
- */ 
+ */
 template <typename Traits>
-concept HandleTraits =
-	std::equality_comparable<typename Traits::Handle> && 
-		requires(typename Traits::Handle handle)
-	{
-		{ Traits::invalid() } noexcept -> std::same_as<typename Traits::Handle>;
-		{ Traits::close(handle) } noexcept;
-	};
+concept HandleTraits = std::equality_comparable<typename Traits::Handle> &&
+                       requires(Traits::Handle handle) {
+                           {
+                               Traits::invalid()
+                           } noexcept -> std::same_as<typename Traits::Handle>;
+                           { Traits::close(handle) } noexcept;
+                       };
 
 /**
- * @brief Sole owner of an OS or library handle 
+ * @brief Sole owner of an OS or library handle
  * (file descriptor, Win32 HANDLE, OpenGL id, ...).
- * Closes the handle exactly once, in its destructor or when reset. 
- * Movable, not copyable: ownership can be transferred, never shared. 
+ * Closes the handle exactly once, in its destructor or when reset.
+ * Movable, not copyable: ownership can be transferred, never shared.
  * Same size as the raw handle.
  */
 template <HandleTraits Traits>
 class UniqueHandle
 {
 public:
-    using Handle = typename Traits::Handle;
+    using Handle = Traits::Handle;
 
     UniqueHandle() noexcept = default;
 
@@ -65,26 +65,36 @@ public:
 
     /**
      * @note The raw handle, still owned by this object. Do not close it.
-     */ 
+     */
     [[nodiscard]] Handle get() const noexcept { return m_handle; }
 
-    [[nodiscard]] bool is_valid() const noexcept { return m_handle != Traits::invalid(); }
+    [[nodiscard]] bool is_valid() const noexcept
+    {
+        return m_handle != Traits::invalid();
+    }
 
     explicit operator bool() const noexcept { return is_valid(); }
 
     /**
-     * @note Gives up ownership without closing; the caller becomes responsible for the handle.
-     */ 
-    [[nodiscard]] Handle release() noexcept { return std::exchange(m_handle, Traits::invalid()); }
+     * @note Gives up ownership without closing;
+     * the caller becomes responsible for the handle.
+     */
+    [[nodiscard]] Handle release() noexcept
+    {
+        return std::exchange(m_handle, Traits::invalid());
+    }
 
     /**
-     * @note Closes the current handle (if valid) and takes ownership of handle.
+     * @note Closes the current handle (if valid) and
+     * takes ownership of handle.
      */
+    // NOLINTNEXTLINE(bugprone-exception-escape)
     void reset(Handle handle = Traits::invalid()) noexcept
     {
         RS_ASSERT(
             handle == Traits::invalid() || handle != m_handle,
-            "reset() with the handle already owned would close it while still in use"
+            "reset() with the handle already owned would close it while still "
+            "in use"
         );
         const Handle old = std::exchange(m_handle, handle);
         if (old != Traits::invalid())
@@ -97,6 +107,6 @@ private:
     Handle m_handle = Traits::invalid();
 };
 
-} // namespace robot_studio::base
+}  // namespace robot_studio::base
 
-#endif // ROBOT_STUDIO_BASE_UNIQUE_HANDLE_HPP
+#endif  // ROBOT_STUDIO_BASE_UNIQUE_HANDLE_HPP

@@ -1,0 +1,115 @@
+# Continuous integration for Robot Studio.
+# Runs on every push to main, on every pull request, and on demand.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A newer push to the same branch cancels the run that is still in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# The workflow only needs to read the repository.
+permissions:
+  contents: read
+
+jobs:
+  format:
+    name: Format (clang-format 23.1.5)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install clang-format
+        run: pipx install clang-format==23.1.5
+
+      - name: Check formatting
+        run: git ls-files '*.cpp' '*.hpp' | xargs clang-format --dry-run --Werror
+
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux GCC
+            os: ubuntu-24.04
+            preset: dev
+            cxx: g++
+          - name: Linux Clang + clang-tidy
+            os: ubuntu-24.04
+            preset: dev
+            cxx: clang++
+            tidy: true
+          - name: Linux GCC ASan+UBSan
+            os: ubuntu-24.04
+            preset: asan
+            cxx: g++
+          - name: Linux GCC TSan
+            os: ubuntu-24.04
+            preset: tsan
+            cxx: g++
+          - name: macOS Apple Clang
+            os: macos-15
+            preset: dev
+            cxx: clang++
+          - name: Windows MSVC
+            os: windows-2022
+            preset: dev
+            cxx: cl
+
+    env:
+      CXX: ${{ matrix.cxx }}
+      # vcpkg stores built packages here; actions/cache saves and restores the folder.
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/.vcpkg-cache
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install CMake and Ninja
+        uses: lukka/get-cmake@latest
+
+      - name: Set up MSVC environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Set up vcpkg (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: |
+          git clone https://github.com/microsoft/vcpkg.git "$RUNNER_TEMP/vcpkg"
+          "$RUNNER_TEMP/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
+          echo "VCPKG_ROOT=$RUNNER_TEMP/vcpkg" >> "$GITHUB_ENV"
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+
+      - name: Set up vcpkg (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          git clone https://github.com/microsoft/vcpkg.git "$env:RUNNER_TEMP\vcpkg"
+          & "$env:RUNNER_TEMP\vcpkg\bootstrap-vcpkg.bat" -disableMetrics
+          "VCPKG_ROOT=$env:RUNNER_TEMP\vcpkg" | Out-File -FilePath $env:GITHUB_ENV -Append
+          New-Item -ItemType Directory -Force -Path $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
+
+      - name: Cache vcpkg packages
+        uses: actions/cache@v5
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-${{ matrix.os }}-${{ matrix.cxx }}-${{ hashFiles('vcpkg.json') }}
+          restore-keys: vcpkg-${{ matrix.os }}-${{ matrix.cxx }}-
+
+      - name: Configure, build and test
+        run: cmake --workflow --preset ${{ matrix.preset }}
+
+      - name: Install clang-tidy
+        if: matrix.tidy
+        run: pipx install clang-tidy==23.1.6
+
+      - name: Run clang-tidy
+        if: matrix.tidy
+        run: git ls-files '*.cpp' | xargs clang-tidy -p build/${{ matrix.preset }} --warnings-as-errors='*'
