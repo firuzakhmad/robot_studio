@@ -35,7 +35,7 @@ public:
     }
 
     [[nodiscard]] const E& error() const& noexcept { return m_error; }
-    [[nodiscard]] const E&& error() && noexcept { return std::move(m_error); }
+    [[nodiscard]] E&& error() && noexcept { return std::move(m_error); }
 
 private:
     E m_error;
@@ -44,8 +44,8 @@ private:
 template <typename T, typename E = Error>
 class [[nodiscard]] Result
 {
-    static_assert(!std::is_reference_v<T>, "Result cannot hold a referece");
-    static_assert(!std::is_void_v<T>, "Result needs an error type");
+    static_assert(!std::is_reference_v<T>, "Result cannot hold a reference");
+    static_assert(!std::is_void_v<E>, "Result needs an error type");
 
 public:
     using ValueType = T;

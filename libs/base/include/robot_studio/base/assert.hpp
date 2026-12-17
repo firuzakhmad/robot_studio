@@ -80,9 +80,19 @@ namespace detail
 }  // namespace detail
 }  // namespace robot_studio::base
 
+#if defined(_MSC_VER) && !defined(__clang__)
+#define RS_DETAIL_CONSTANT_CONDITION_BEGIN \
+    __pragma(warning(push)) __pragma(warning(disable : 4127))
+#define RS_DETAIL_CONSTANT_CONDITION_END __pragma(warning(pop))
+#else
+#define RS_DETAIL_CONSTANT_CONDITION_BEGIN
+#define RS_DETAIL_CONSTANT_CONDITION_END
+#endif
+
 #define RS_VERIFY(condition, ...)                           \
     do                                                      \
     {                                                       \
+        RS_DETAIL_CONSTANT_CONDITION_BEGIN                  \
         if (!(condition)) [[unlikely]]                      \
         {                                                   \
             ::robot_studio::base::detail::assertion_failed( \
@@ -91,6 +101,7 @@ namespace detail
                 ::std::source_location::current()           \
             );                                              \
         }                                                   \
+        RS_DETAIL_CONSTANT_CONDITION_BEGIN                  \
     } while (false)
 
 #if RS_ENABLE_ASSERTS

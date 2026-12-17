@@ -120,6 +120,15 @@ TEST(Result, WorksWhenValueAndErrorHaveTheSameType)
     EXPECT_EQ(failed.error(), "error");
 }
 
+TEST(Result, SupportsMoveOnlyErrors)
+{
+    Result<int, std::unique_ptr<int>> failed =
+        Unexpected{std::make_unique<int>(7)};
+    const std::unique_ptr<int> error = std::move(failed).error();
+    ASSERT_NE(error, nullptr);
+    EXPECT_EQ(*error, 7);
+}
+
 TEST(Status, DefaultIsSuccess)
 {
     const Status status = open_port(true);

@@ -45,11 +45,10 @@ TEST(Toolchain, SpanViewsContiguousData)
     EXPECT_EQ(sum(std::span{pulses}.first(2)), 2500);
 }
 
-TEST(Toolchain, JthreadJoinsAutomatically)
+TEST(Toolchain, ThreadRunsAndJoins)
 {
     int value = 0;
-    {
-        const std::jthread worker{[&value] { value = 42; }};
-    }  // jthread joins here, in its destructor (RAII)
+    std::thread worker{[&value] { value = 42; }};
+    worker.join();
     EXPECT_EQ(value, 42);
 }

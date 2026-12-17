@@ -11,12 +11,14 @@ namespace robot_studio::base
 
 /**
  * @brief Requirement for Traits parameter of UniqueHandle:
- *		struct FileDescriptorTraits
- *		{
- *			using Handle = int;
- * 			static constexpr Handle invalid() noexcept { return -1;
- * } static void close(Handle handle) noexcept( ::close(handle); )
- *		};
+ * @code
+ * struct FileDescriptorTraits
+ * {
+ *     using Handle = int;
+ *     static constexpr Handle invalid() noexcept { return -1; }
+ *     static void close(Handle handle) noexcept { ::close(handle); }
+ * };
+ * @endcode
  */
 template <typename Traits>
 concept HandleTraits = std::equality_comparable<typename Traits::Handle> &&
