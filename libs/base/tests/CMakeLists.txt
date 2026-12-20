@@ -4,6 +4,7 @@ add_executable(robot_studio_base_tests
     scope_guard_test.cpp
     unique_handle_test.cpp
     result_test.cpp
+    logger_test.cpp
 )
 
 target_link_libraries(robot_studio_base_tests PRIVATE

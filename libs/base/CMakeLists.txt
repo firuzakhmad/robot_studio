@@ -1,5 +1,6 @@
 add_library(robot_studio_base
     src/assert.cpp
+    src/logger.cpp
 )
 add_library(robot_studio::base ALIAS robot_studio_base)
 
