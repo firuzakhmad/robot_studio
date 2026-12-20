@@ -1,0 +1,36 @@
+#!/bin/sh
+# Robot Studio pre-commit hook.
+# Refuses a commit if any staged C++ file is not formatted according to .clang-format.
+#
+# Enable once per clone:   git config core.hooksPath tools/hooks
+# Skip in an emergency:    git commit --no-verify
+
+if ! command -v clang-format >/dev/null 2>&1; then
+    echo "pre-commit: clang-format not found, skipping format check." >&2
+    exit 0
+fi
+
+unformatted=""
+
+# Added, copied, modified or renamed C++ files in the staging area.
+for file in $(git diff --cached --name-only --diff-filter=ACMR -- '*.cpp' '*.hpp'); do
+    # Check the STAGED content (what will actually be committed), not the working copy.
+    staged=$(git show ":$file")
+    formatted=$(printf '%s\n' "$staged" | clang-format --assume-filename="$file")
+    if [ "$staged" != "$formatted" ]; then
+        unformatted="$unformatted $file"
+    fi
+done
+
+if [ -n "$unformatted" ]; then
+    echo "pre-commit: these files are not clang-formatted:" >&2
+    for file in $unformatted; do
+        echo "    $file" >&2
+    done
+    echo "" >&2
+    echo "Fix with:" >&2
+    echo "    clang-format -i$unformatted && git add$unformatted" >&2
+    exit 1
+fi
+
+exit 0

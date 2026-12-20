@@ -1,28 +1,28 @@
 #ifndef ROBOT_STUDIO_BASE_LOG_SINK_HPP
 #define ROBOT_STUDIO_BASE_LOG_SINK_HPP
 
+#include <chrono>
 #include <cstdint>
 #include <source_location>
 #include <string_view>
-
 
 namespace robot_studio::base
 {
 
 enum class LogLevel : std::uint8_t
 {
-	Trace,
+    Trace,
     Debug,
     Info,
     Warning,
     Error,
     Critical,
-    Off
+    Off,
 };
 
 [[nodiscard]] constexpr std::string_view to_string(LogLevel level)
 {
-	switch (level)
+    switch (level)
     {
         case LogLevel::Trace:
             return "trace";
@@ -65,15 +65,15 @@ class LogSink
 public:
     LogSink() = default;
     virtual ~LogSink() = default;
- 
+
     LogSink(const LogSink&) = delete;
     LogSink& operator=(const LogSink&) = delete;
     LogSink(LogSink&&) = delete;
     LogSink& operator=(LogSink&&) = delete;
- 
+
     virtual void write(const LogRecord& record) = 0;
 };
 
-} // namespace robot_studio_base
+}  // namespace robot_studio::base
 
-#endif // ROBOT_STUDIO_BASE_LOG_SINK_HPP
+#endif  // ROBOT_STUDIO_BASE_LOG_SINK_HPP

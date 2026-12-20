@@ -2,6 +2,7 @@
 #define ROBOT_STUDIO_BASE_LOGGER_HPP
 
 #include <robot_studio/base/log_sink.hpp>
+
 #include <atomic>
 #include <cstdint>
 #include <memory>
@@ -10,8 +11,7 @@
 #include <string_view>
 #include <vector>
 
-
-namespace robot_studio::base 
+namespace robot_studio::base
 {
 
 class Logger final
@@ -28,7 +28,7 @@ public:
     /**
      * @brief Registers a sink. Passing a nullptr is a programmer error.
      */
-    void add_sink(std::shared_ptr<LogSink> sink);
+    void add_sink(const std::shared_ptr<LogSink>& sink);
 
     void set_level(LogLevel leve) noexcept;
 
@@ -52,6 +52,6 @@ private:
     std::vector<std::shared_ptr<LogSink>> m_sinks;
 };
 
-} // namespace robot_studio::base 
+}  // namespace robot_studio::base
 
-#endif // ROBOT_STUDIO_BASE_LOGGER_HPP
+#endif  // ROBOT_STUDIO_BASE_LOGGER_HPP
