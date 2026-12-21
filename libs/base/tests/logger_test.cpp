@@ -1,5 +1,6 @@
 #include <robot_studio/base/logger.hpp>
 
+#include "robot_studio/base/log_sink.hpp"
 #include <gtest/gtest.h>
 
 #include <cstddef>
@@ -195,6 +196,50 @@ TEST(Logger, ConcurrentWritesAreAllDelivered)
         sink->records().size(),
         static_cast<std::size_t>(kThreads * kWritesPerThread)
     );
+}
+
+TEST(LoggerMacro, FormatsMessageWithStdFormat)
+{
+    Logger logger;
+    const auto sink = std::make_shared<MemorySink>();
+    logger.add_sink(sink);
+
+    RS_LOG(logger, Info, "servo {} at {:.1f} degrees", 3, 45.25);
+
+    ASSERT_EQ(sink->records().size(), 1U);
+    EXPECT_EQ(sink->records().at(0).level, LogLevel::Info);
+    EXPECT_EQ(sink->records().at(0).message, "servo 3 at 45.2 degrees");
+}
+
+TEST(LoggerMacro, RecordsLineOfMacroCall)
+{
+    Logger logger;
+    const auto sink = std::make_shared<MemorySink>();
+    logger.add_sink(sink);
+
+    const unsigned expected_line = std::source_location::current().line() + 1;
+    RS_LOG(logger, Warning, "here");
+
+    ASSERT_EQ(sink->records().size(), 1U);
+    EXPECT_EQ(sink->records().at(0).line, expected_line);
+}
+
+TEST(LoggerMacro, FilteredLevelDoesNotEvaluateArguments)
+{
+    Logger logger{LogLevel::Warning};
+    int evaluations = 0;
+    const auto evaluate = [&evaluations] { return ++evaluations; };
+
+    RS_LOG(logger, Debug, "value {}", evaluate());
+    EXPECT_EQ(evaluations, 0);
+
+    RS_LOG(logger, Error, "value {}", evaluate());
+    EXPECT_EQ(evaluations, 1);
+}
+
+TEST(LoggerMacro, DefaultLoggerIsOneInstance)
+{
+    EXPECT_EQ(&default_logger(), &default_logger());
 }
 
 TEST(LoggerDeathTest, NullSinkIsAProgrammerError)

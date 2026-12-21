@@ -83,4 +83,10 @@ void Logger::write(
     }
 }
 
+Logger& default_logger()
+{
+    static auto* const instance = new Logger{};
+    return *instance;
+}
+
 }  // namespace robot_studio::base
