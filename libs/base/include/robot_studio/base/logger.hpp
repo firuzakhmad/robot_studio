@@ -3,8 +3,6 @@
 
 #include <robot_studio/base/log_sink.hpp>
 
-#include <__format/format_functions.h>
-
 #include <atomic>
 #include <cstdint>
 #include <format>
